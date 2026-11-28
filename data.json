@@ -1,0 +1,120 @@
+{
+  "office": {
+    "name": "Danji Office",
+    "tagline": "단지 본부 · 5개 파트 가동 중",
+    "liveLabel": "LIVE",
+    "live": true,
+    "updated": "2026-11-29",
+    "updatedLabel": "11월 29일 기준"
+  },
+  "overview": {
+    "title": "오늘의 지휘",
+    "summary": "다섯 개 파트가 각자 자리에서 움직이고 있어요.",
+    "stats": [
+      { "label": "가동 파트", "value": "5", "unit": "개" },
+      { "label": "완료 리뷰", "value": "120", "unit": "건" },
+      { "label": "심사 대기", "value": "15", "unit": "건" }
+    ],
+    "quoteTitle": "단지의 한마디",
+    "quote": "오늘은 리뷰 한 줄, 디자인 한 장이면 충분해요. 나머지는 제가 챙겨 둘게요."
+  },
+  "parts": [
+    {
+      "key": "command",
+      "label": "지휘실",
+      "badge": "가동 중",
+      "tone": "live",
+      "pin": { "x": 50, "y": 55 },
+      "zone": { "x": 45, "y": 34, "w": 32, "h": 26 },
+      "headline": "다섯 파트가 한 방에서 같이 돌아가고 있어요",
+      "sub": "전체 가동 요약 · 오늘의 포커스",
+      "metrics": [
+        { "label": "가동 파트", "value": "5", "unit": "개", "tone": "em" },
+        { "label": "완료 리뷰", "value": "120", "unit": "건" },
+        { "label": "심사 대기", "value": "15", "unit": "건" },
+        { "label": "대기 작업", "value": "56", "unit": "건", "tone": "warn" }
+      ],
+      "progress": { "label": "파트 가동률", "value": 5, "max": 5 },
+      "notes": ["리뷰실 가동", "디자인실 심사 중", "이모티콘방 준비"],
+      "focusLabel": "오늘의 포커스",
+      "focus": "리뷰 대기 56건 중 마감 임박분부터 정리하기",
+      "next": "오늘 손댈 파트 하나만 골라 주세요. 나머지는 제가 순서대로 챙겨 둘게요."
+    },
+    {
+      "key": "reviews",
+      "label": "리뷰실",
+      "badge": "가동 중",
+      "tone": "live",
+      "pin": { "x": 18, "y": 57 },
+      "zone": { "x": 17, "y": 45, "w": 24, "h": 26 },
+      "headline": "쿠팡 리뷰가 꾸준히 쌓이고 있어요",
+      "sub": "작성 완료 120건 · 랭킹 점수 13,078점",
+      "metrics": [
+        { "label": "작성 완료", "value": "120", "unit": "건", "tone": "em" },
+        { "label": "랭킹 점수", "value": "13,078", "unit": "점" },
+        { "label": "작성 대기", "value": "56", "unit": "건", "tone": "warn" },
+        { "label": "쿠팡체험단", "value": "1", "unit": "기수" }
+      ],
+      "progress": null,
+      "notes": ["첫 상품 포토리뷰 완료", "체험단 1기수 달성"],
+      "next": "마감 임박 56건부터 순서대로 정리해서 올릴 준비를 해 둘게요."
+    },
+    {
+      "key": "design",
+      "label": "디자인실",
+      "badge": "심사 대기",
+      "tone": "wait",
+      "pin": { "x": 79, "y": 57 },
+      "zone": { "x": 78, "y": 42, "w": 26, "h": 28 },
+      "headline": "미리캔버스 디자인허브, 심사 결과를 기다리는 중",
+      "sub": "심사 대기 15/20건 · 제출 예정 0건",
+      "metrics": [
+        { "label": "심사 대기", "value": "15", "unit": "/20", "tone": "warn" },
+        { "label": "졸업 시즌", "value": "9", "unit": "종" },
+        { "label": "새해·설날", "value": "6", "unit": "종" },
+        { "label": "제출 예정", "value": "0", "unit": "건" }
+      ],
+      "progress": { "label": "제출 20건 중 심사 진행", "value": 15, "max": 20 },
+      "notes": ["졸업 시즌 9종", "새해·설날 시즌 6종"],
+      "next": "다음 시즌 아이디어를 2~3안으로 정리해 두면 바로 제작에 들어갈 수 있어요."
+    },
+    {
+      "key": "emoticon",
+      "label": "이모티콘방",
+      "badge": "컨셉 선택 대기",
+      "tone": "idle",
+      "pin": { "x": 26, "y": 79 },
+      "zone": { "x": 31, "y": 65, "w": 26, "h": 22 },
+      "headline": "블로그·카페에 쓸 실용 스티커 24종 준비됨",
+      "sub": "네이버 OGQ 마켓 스티커 작업실",
+      "metrics": [
+        { "label": "준비 스티커", "value": "24", "unit": "종", "tone": "em" },
+        { "label": "캔버스", "value": "740", "unit": "×640px" },
+        { "label": "등록처", "value": "OGQ", "unit": "마켓" },
+        { "label": "다음 단계", "value": "컨셉", "unit": "선택" }
+      ],
+      "progress": null,
+      "notes": ["규격 740×640px", "컨셉만 정하면 제작 시작"],
+      "next": "스티커 컨셉 2안을 골라 주시면 시안 제작으로 넘어갈게요."
+    },
+    {
+      "key": "blog",
+      "label": "체험단·블로그",
+      "badge": "연결 준비 중",
+      "tone": "idle",
+      "pin": { "x": 76, "y": 83 },
+      "zone": { "x": 75, "y": 70, "w": 26, "h": 24 },
+      "headline": "쿠팡 밖 체험단과 블로그 파이프라인을 준비 중",
+      "sub": "타 체험단 활성화 & 블로그 연계",
+      "metrics": [
+        { "label": "체험단 채널", "value": "확장", "unit": "준비" },
+        { "label": "블로그 연계", "value": "파이프", "unit": "라인" },
+        { "label": "현재 상태", "value": "연결", "unit": "준비 중", "tone": "warn" },
+        { "label": "쿠팡 외", "value": "0", "unit": "곳" }
+      ],
+      "progress": null,
+      "notes": ["쿠팡 외 체험단 채널 확장", "블로그 포스팅 파이프라인"],
+      "next": "연결해 볼 체험단 채널 후보를 정리해서 하나씩 붙여 볼게요."
+    }
+  ]
+}

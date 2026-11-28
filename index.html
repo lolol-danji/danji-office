@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="description" content="단지 오피스 — 5개 파트가 함께 움직이는 개인 작업 대시보드">
+<title>Danji Office</title>
+<style>
+  :root{
+    --bg:#F2F4F7;
+    --card:#FFFFFF;
+    --ink:#0F172A;
+    --ink-2:#334155;
+    --muted:#7A8699;
+    --line:#E7EAEF;
+    --soft:#F7F9FA;
+    --em:#10B981;
+    --em-d:#059669;
+    --em-l:#ECFDF5;
+    --warn:#F59E0B;
+    --warn-l:#FFF7ED;
+    --r-lg:22px;
+    --r-md:16px;
+    --r-sm:12px;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 30px -12px rgba(15,23,42,.14);
+    --shadow-sm:0 1px 2px rgba(15,23,42,.05), 0 4px 14px -8px rgba(15,23,42,.16);
+    --ease:cubic-bezier(.22,.8,.24,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,"Segoe UI",Roboto,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 420px at 50% -160px, #EAF7F1 0%, rgba(234,247,241,0) 70%),
+      linear-gradient(180deg,#F7F8FA 0%, var(--bg) 42%, #EDF0F4 100%);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    min-height:100vh;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  ul{margin:0;padding:0;list-style:none}
+
+  .app{
+    max-width:640px;
+    margin:0 auto;
+    padding:0 14px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  /* ── header ─────────────────────────────── */
+  .topbar{
+    position:sticky; top:0; z-index:30;
+    display:flex; align-items:center; gap:11px;
+    padding:12px 2px 11px;
+    background:linear-gradient(180deg, rgba(247,248,250,.94) 0%, rgba(247,248,250,.82) 70%, rgba(247,248,250,0) 100%);
+    -webkit-backdrop-filter:saturate(1.4) blur(14px);
+    backdrop-filter:saturate(1.4) blur(14px);
+  }
+  .mark{
+    flex:0 0 auto;
+    width:38px; height:38px; border-radius:12px;
+    display:grid; place-items:center;
+    background:linear-gradient(150deg,#132033 0%, #0F172A 55%, #1E293B 100%);
+    color:#fff;
+    font-weight:800; font-size:17px; letter-spacing:-.03em;
+    box-shadow:0 6px 16px -6px rgba(15,23,42,.55), inset 0 1px 0 rgba(255,255,255,.14);
+    position:relative;
+  }
+  .mark i{color:var(--em); font-style:normal; margin-left:1px}
+  .brandtext{flex:1 1 auto; min-width:0}
+  .brandtext h1{
+    margin:0; font-size:16.5px; font-weight:750; letter-spacing:-.025em; line-height:1.15;
+  }
+  .brandtext p{
+    margin:3px 0 0; font-size:11.5px; color:var(--muted); font-weight:500; letter-spacing:-.01em;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .live{
+    flex:0 0 auto;
+    display:inline-flex; align-items:center; gap:5px;
+    padding:5px 9px 5px 8px;
+    border-radius:999px;
+    background:var(--em-l);
+    border:1px solid rgba(16,185,129,.22);
+    color:var(--em-d);
+    font-size:10.5px; font-weight:800; letter-spacing:.07em;
+  }
+  .live .dot{
+    width:6px; height:6px; border-radius:50%; background:var(--em);
+    box-shadow:0 0 0 0 rgba(16,185,129,.55);
+    animation:pulse 2.2s ease-out infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(16,185,129,.5)}
+    70%{box-shadow:0 0 0 7px rgba(16,185,129,0)}
+    100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}
+  }
+
+  /* ── tabs ───────────────────────────────── */
+  .tabs{
+    position:sticky; top:59px; z-index:29;
+    display:flex; gap:6px;
+    margin:0 -14px 12px;
+    padding:4px 14px 9px;
+    overflow-x:auto;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+    background:linear-gradient(180deg, rgba(247,248,250,.95), rgba(247,248,250,.86) 60%, rgba(247,248,250,0));
+    -webkit-backdrop-filter:blur(12px);
+    backdrop-filter:blur(12px);
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:0 0 auto;
+    padding:8px 13px;
+    border-radius:999px;
+    font-size:12.5px; font-weight:650; letter-spacing:-.015em;
+    color:var(--ink-2);
+    background:#fff;
+    border:1px solid var(--line);
+    box-shadow:0 1px 2px rgba(15,23,42,.04);
+    transition:background .22s var(--ease), color .22s var(--ease), border-color .22s var(--ease), transform .18s var(--ease), box-shadow .22s var(--ease);
+    white-space:nowrap;
+  }
+  .tab:active{transform:scale(.96)}
+  .tab[aria-selected="true"]{
+    background:var(--ink);
+    border-color:var(--ink);
+    color:#fff;
+    box-shadow:0 6px 18px -8px rgba(15,23,42,.7);
+  }
+
+  /* ── stage / illustration ──────────────── */
+  .stage{
+    background:var(--card);
+    border-radius:var(--r-lg);
+    padding:9px;
+    box-shadow:var(--shadow);
+    border:1px solid rgba(255,255,255,.9);
+  }
+  .stage-inner{
+    position:relative;
+    border-radius:15px;
+    overflow:hidden;
+    background:#FBF8F2;
+  }
+  .stage-inner img{
+    display:block;
+    width:100%; height:auto;
+    -webkit-user-select:none; user-select:none;
+    pointer-events:none;
+  }
+  .glow{
+    position:absolute;
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    background:radial-gradient(ellipse at center, rgba(16,185,129,.30) 0%, rgba(16,185,129,.13) 46%, rgba(16,185,129,0) 72%);
+    box-shadow:0 0 0 1.5px rgba(16,185,129,.32) inset;
+    opacity:0;
+    transition:left .5s var(--ease), top .5s var(--ease), width .5s var(--ease), height .5s var(--ease), opacity .35s var(--ease);
+    pointer-events:none;
+  }
+  .pin{
+    position:absolute;
+    left:var(--x); top:var(--y);
+    transform:translate(-50%,-50%);
+    display:inline-flex; align-items:center; gap:5px;
+    padding:5px 9px 5px 7px;
+    border-radius:999px;
+    background:rgba(15,23,42,.86);
+    color:#fff;
+    font-size:clamp(10px,2.85vw,12px);
+    font-weight:650;
+    letter-spacing:-.01em;
+    line-height:1.25;
+    white-space:nowrap;
+    border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 6px 16px -6px rgba(15,23,42,.55);
+    -webkit-backdrop-filter:blur(6px);
+    backdrop-filter:blur(6px);
+    transition:background .25s var(--ease), color .25s var(--ease), transform .2s var(--ease), box-shadow .25s var(--ease), border-color .25s var(--ease);
+  }
+  .pin .pdot{
+    width:6px; height:6px; border-radius:50%;
+    background:var(--em);
+    box-shadow:0 0 0 2px rgba(16,185,129,.28);
+    transition:background .25s var(--ease);
+  }
+  .pin[aria-pressed="true"]{
+    background:#fff;
+    color:var(--ink);
+    border-color:rgba(16,185,129,.45);
+    box-shadow:0 0 0 3px rgba(16,185,129,.16), 0 10px 22px -10px rgba(15,23,42,.5);
+  }
+  .pin[aria-pressed="true"] .pdot{background:var(--em-d)}
+  .pin:active{transform:translate(-50%,-50%) scale(.95)}
+  .hint{
+    margin:9px 2px 1px;
+    font-size:11px; color:var(--muted); font-weight:500;
+    display:flex; align-items:center; gap:5px;
+  }
+  .hint svg{flex:0 0 auto; opacity:.75}
+
+  /* ── panel ──────────────────────────────── */
+  .panel{
+    margin-top:12px;
+    background:var(--card);
+    border-radius:var(--r-lg);
+    padding:17px 16px 16px;
+    box-shadow:var(--shadow);
+    border:1px solid rgba(255,255,255,.9);
+    position:relative;
+    overflow:hidden;
+  }
+  .panel::before{
+    content:"";
+    position:absolute; inset:0 0 auto 0; height:3px;
+    background:linear-gradient(90deg, var(--em) 0%, #34D399 45%, rgba(16,185,129,0) 100%);
+    opacity:.85;
+  }
+  .panel .body{animation:rise .42s var(--ease) both}
+  .panel .body:nth-child(2){animation-delay:.04s}
+  @keyframes rise{
+    from{opacity:0; transform:translateY(8px)}
+    to{opacity:1; transform:none}
+  }
+
+  .p-head{display:flex; align-items:flex-start; gap:10px; margin-bottom:13px}
+  .p-title{
+    margin:0; font-size:18px; font-weight:780; letter-spacing:-.03em; line-height:1.2;
+    display:flex; align-items:center; gap:7px;
+  }
+  .p-title .tick{width:7px; height:7px; border-radius:2px; background:var(--em); transform:rotate(45deg)}
+  .p-sub{margin:5px 0 0; font-size:12px; color:var(--muted); font-weight:500; letter-spacing:-.01em; line-height:1.45}
+  .badge{
+    margin-left:auto; flex:0 0 auto;
+    padding:4px 9px; border-radius:999px;
+    font-size:10.5px; font-weight:750; letter-spacing:-.01em;
+    background:var(--em-l); color:var(--em-d);
+    border:1px solid rgba(16,185,129,.18);
+    white-space:nowrap;
+  }
+  .badge.wait{background:#FFF7ED; color:#B45309; border-color:rgba(245,158,11,.22)}
+  .badge.idle{background:#F1F5F9; color:#475569; border-color:rgba(100,116,139,.18)}
+
+  .metrics{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:8px;
+  }
+  .metric{
+    background:var(--soft);
+    border:1px solid var(--line);
+    border-radius:var(--r-sm);
+    padding:11px 12px 10px;
+    min-width:0;
+  }
+  .metric .m-label{
+    display:block;
+    font-size:10.5px; font-weight:650; color:var(--muted); letter-spacing:-.005em;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .metric .m-value{
+    display:flex; align-items:baseline; gap:3px;
+    margin-top:4px;
+    font-size:19px; font-weight:800; letter-spacing:-.035em;
+    font-variant-numeric:tabular-nums;
+    color:var(--ink);
+    line-height:1.15;
+  }
+  .metric .m-value .unit{font-size:11px; font-weight:650; color:var(--muted); letter-spacing:-.01em}
+  .metric.em{background:var(--em-l); border-color:rgba(16,185,129,.2)}
+  .metric.em .m-value{color:var(--em-d)}
+  .metric.warn{background:var(--warn-l); border-color:rgba(245,158,11,.22)}
+  .metric.warn .m-value{color:#B45309}
+
+  .progress-wrap{margin-top:13px}
+  .progress-top{
+    display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+    font-size:11px; font-weight:650; color:var(--muted); margin-bottom:6px;
+  }
+  .progress-top b{color:var(--ink); font-weight:750; font-variant-numeric:tabular-nums}
+  .bar{height:7px; border-radius:99px; background:#EDF1F4; overflow:hidden}
+  .bar > span{
+    display:block; height:100%; border-radius:99px;
+    background:linear-gradient(90deg,#34D399,#0EA271);
+    width:0;
+    transition:width .8s var(--ease);
+  }
+
+  .notes{margin-top:12px; display:flex; flex-wrap:wrap; gap:6px}
+  .note{
+    font-size:11px; font-weight:600; letter-spacing:-.01em;
+    color:var(--ink-2);
+    background:#F4F6F8;
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:5px 10px;
+  }
+  .note.em{color:var(--em-d); background:var(--em-l); border-color:rgba(16,185,129,.18)}
+
+  .next{
+    margin-top:13px;
+    border-radius:var(--r-sm);
+    padding:12px 13px;
+    background:linear-gradient(180deg,#FBFCFD,#F6F8FA);
+    border:1px solid var(--line);
+    display:flex; gap:10px; align-items:flex-start;
+  }
+  .next .nicon{
+    flex:0 0 auto; width:26px; height:26px; border-radius:9px;
+    display:grid; place-items:center;
+    background:var(--ink); color:#fff;
+    margin-top:1px;
+  }
+  .next .nlabel{
+    font-size:10px; font-weight:800; letter-spacing:.08em; color:var(--muted);
+    text-transform:uppercase;
+  }
+  .next .ntext{
+    margin-top:2px; font-size:12.5px; font-weight:600; color:var(--ink-2); line-height:1.5; letter-spacing:-.015em;
+  }
+
+  /* overview */
+  .ov-stats{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-top:2px}
+  .ov-stat{
+    background:var(--soft); border:1px solid var(--line); border-radius:var(--r-sm);
+    padding:10px 8px; text-align:center; min-width:0;
+  }
+  .ov-stat .v{font-size:18px; font-weight:800; letter-spacing:-.035em; font-variant-numeric:tabular-nums; line-height:1.1}
+  .ov-stat .v small{font-size:10.5px; font-weight:650; color:var(--muted); margin-left:1px}
+  .ov-stat .l{display:block; margin-top:3px; font-size:10px; font-weight:650; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+  .rows{margin-top:13px; border-top:1px solid var(--line)}
+  .row{
+    width:100%;
+    display:flex; align-items:center; gap:10px;
+    padding:11px 2px;
+    border-bottom:1px solid var(--line);
+    text-align:left;
+    transition:background .2s var(--ease);
+  }
+  .row:last-child{border-bottom:0}
+  .row .rdot{width:7px; height:7px; border-radius:50%; background:var(--em); flex:0 0 auto}
+  .row .rdot.wait{background:var(--warn)}
+  .row .rdot.idle{background:#94A3B8}
+  .row .rname{font-size:13px; font-weight:700; letter-spacing:-.02em; flex:0 0 auto}
+  .row .rstat{
+    margin-left:auto; font-size:11px; color:var(--muted); font-weight:550;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:52%;
+  }
+  .row .chev{flex:0 0 auto; color:#C3CAD5; display:grid; place-items:center}
+  .row:active{background:#F8FAFB}
+
+  .quote{
+    margin-top:13px;
+    position:relative;
+    border-radius:var(--r-md);
+    padding:14px 14px 13px;
+    background:linear-gradient(135deg,#F0FBF6 0%, #F7FCFA 55%, #FFFFFF 100%);
+    border:1px solid rgba(16,185,129,.16);
+  }
+  .quote .qlabel{
+    display:flex; align-items:center; gap:6px;
+    font-size:10px; font-weight:800; letter-spacing:.08em; color:var(--em-d); text-transform:uppercase;
+  }
+  .quote p{
+    margin:7px 0 0; font-size:13.5px; line-height:1.62; font-weight:600; color:#17402F; letter-spacing:-.02em;
+  }
+
+  .meta{
+    margin-top:13px; display:flex; align-items:center; justify-content:space-between; gap:10px;
+    font-size:10.5px; color:#9AA5B4; font-weight:550;
+  }
+  .src{
+    display:inline-flex; align-items:center; gap:4px;
+    font-size:9.5px; font-weight:700; letter-spacing:.02em;
+    color:#94A3B8;
+    padding:3px 7px; border-radius:999px; border:1px solid var(--line); background:#fff;
+  }
+  .src.fallback{color:#B45309; border-color:rgba(245,158,11,.25); background:#FFFBEB}
+
+  footer{
+    margin:16px 2px 0; text-align:center;
+    font-size:10.5px; color:#A6AFBC; font-weight:550; letter-spacing:-.01em; line-height:1.7;
+  }
+  footer b{color:#8B96A5; font-weight:700}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important; transition-duration:.001ms !important}
+  }
+  @media (min-width:520px){
+    .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .p-title{font-size:19px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="mark" aria-hidden="true">D<i>.</i></div>
+    <div class="brandtext">
+      <h1>Danji Office</h1>
+      <p id="tagline">단지 본부 · 5개 파트 가동 중</p>
+    </div>
+    <span class="live" id="liveBadge"><span class="dot"></span>LIVE</span>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="오피스 파트"></nav>
+
+  <main>
+    <section class="stage" aria-label="오피스 전경">
+      <div class="stage-inner" id="stage">
+        <picture>
+          <source srcset="assets/office.webp" type="image/webp">
+          <img src="assets/office.png" alt="따뜻한 우드 톤의 아이소메트릭 오피스 일러스트. 중앙 지휘실 데스크에 노란 마스코트가 앉아 있고, 다섯 개 작업 구역과 두 마리의 고양이가 함께 있다.">
+        </picture>
+        <div class="glow" id="glow" aria-hidden="true"></div>
+      </div>
+      <p class="hint">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a2 2 0 0 1 4 0V12"/><path d="M12 12V7.5a2 2 0 0 1 4 0V13"/><path d="M16 13v-2.5a2 2 0 0 1 4 0V15a6 6 0 0 1-6 6h-1.5a5 5 0 0 1-3.6-1.5L5 15.5a2 2 0 0 1 3-2.6L10 15"/></svg>
+        핀이나 위 탭을 누르면 아래 카드가 바뀌어요
+      </p>
+    </section>
+
+    <section class="panel" id="panel" aria-live="polite"></section>
+
+    <footer>
+      <div>단지 오피스 · 숫자와 상태는 <b>data.json</b>만 고쳐서 바로 반영</div>
+      <div id="updatedLine">마지막 업데이트 —</div>
+    </footer>
+  </main>
+</div>
+
+<script>
+/* ─────────────────────────────────────────────
+   Danji Office — data-driven single page
+   숫자/상태는 data.json 만 수정하면 반영됩니다.
+   ───────────────────────────────────────────── */
+const FALLBACK = {
+  "office": {
+    "name": "Danji Office",
+    "tagline": "단지 본부 · 5개 파트 가동 중",
+    "liveLabel": "LIVE",
+    "live": true,
+    "updated": "2026-11-29",
+    "updatedLabel": "11월 29일 기준"
+  },
+  "overview": {
+    "title": "오늘의 지휘",
+    "summary": "다섯 개 파트가 각자 자리에서 움직이고 있어요.",
+    "stats": [
+      { "label": "가동 파트", "value": "5", "unit": "개" },
+      { "label": "완료 리뷰", "value": "120", "unit": "건" },
+      { "label": "심사 대기", "value": "15", "unit": "건" }
+    ],
+    "quoteTitle": "단지의 한마디",
+    "quote": "오늘은 리뷰 한 줄, 디자인 한 장이면 충분해요. 나머지는 제가 챙겨 둘게요."
+  },
+  "parts": [
+    {
+      "key": "command",
+      "label": "지휘실",
+      "badge": "가동 중",
+      "tone": "live",
+      "pin": { "x": 50, "y": 55 },
+      "zone": { "x": 45, "y": 34, "w": 32, "h": 26 },
+      "headline": "다섯 파트가 한 방에서 같이 돌아가고 있어요",
+      "sub": "전체 가동 요약 · 오늘의 포커스",
+      "metrics": [
+        { "label": "가동 파트", "value": "5", "unit": "개", "tone": "em" },
+        { "label": "완료 리뷰", "value": "120", "unit": "건" },
+        { "label": "심사 대기", "value": "15", "unit": "건" },
+        { "label": "대기 작업", "value": "56", "unit": "건", "tone": "warn" }
+      ],
+      "progress": { "label": "파트 가동률", "value": 5, "max": 5 },
+      "notes": ["리뷰실 가동", "디자인실 심사 중", "이모티콘방 준비"],
+      "focusLabel": "오늘의 포커스",
+      "focus": "리뷰 대기 56건 중 마감 임박분부터 정리하기",
+      "next": "오늘 손댈 파트 하나만 골라 주세요. 나머지는 제가 순서대로 챙겨 둘게요."
+    },
+    {
+      "key": "reviews",
+      "label": "리뷰실",
+      "badge": "가동 중",
+      "tone": "live",
+      "pin": { "x": 18, "y": 57 },
+      "zone": { "x": 17, "y": 45, "w": 24, "h": 26 },
+      "headline": "쿠팡 리뷰가 꾸준히 쌓이고 있어요",
+      "sub": "작성 완료 120건 · 랭킹 점수 13,078점",
+      "metrics": [
+        { "label": "작성 완료", "value": "120", "unit": "건", "tone": "em" },
+        { "label": "랭킹 점수", "value": "13,078", "unit": "점" },
+        { "label": "작성 대기", "value": "56", "unit": "건", "tone": "warn" },
+        { "label": "쿠팡체험단", "value": "1", "unit": "기수" }
+      ],
+      "progress": null,
+      "notes": ["첫 상품 포토리뷰 완료", "체험단 1기수 달성"],
+      "next": "마감 임박 56건부터 순서대로 정리해서 올릴 준비를 해 둘게요."
+    },
+    {
+      "key": "design",
+      "label": "디자인실",
+      "badge": "심사 대기",
+      "tone": "wait",
+      "pin": { "x": 79, "y": 57 },
+      "zone": { "x": 78, "y": 42, "w": 26, "h": 28 },
+      "headline": "미리캔버스 디자인허브, 심사 결과를 기다리는 중",
+      "sub": "심사 대기 15/20건 · 제출 예정 0건",
+      "metrics": [
+        { "label": "심사 대기", "value": "15", "unit": "/20", "tone": "warn" },
+        { "label": "졸업 시즌", "value": "9", "unit": "종" },
+        { "label": "새해·설날", "value": "6", "unit": "종" },
+        { "label": "제출 예정", "value": "0", "unit": "건" }
+      ],
+      "progress": { "label": "제출 20건 중 심사 진행", "value": 15, "max": 20 },
+      "notes": ["졸업 시즌 9종", "새해·설날 시즌 6종"],
+      "next": "다음 시즌 아이디어를 2~3안으로 정리해 두면 바로 제작에 들어갈 수 있어요."
+    },
+    {
+      "key": "emoticon",
+      "label": "이모티콘방",
+      "badge": "컨셉 선택 대기",
+      "tone": "idle",
+      "pin": { "x": 26, "y": 79 },
+      "zone": { "x": 31, "y": 65, "w": 26, "h": 22 },
+      "headline": "블로그·카페에 쓸 실용 스티커 24종 준비됨",
+      "sub": "네이버 OGQ 마켓 스티커 작업실",
+      "metrics": [
+        { "label": "준비 스티커", "value": "24", "unit": "종", "tone": "em" },
+        { "label": "캔버스", "value": "740", "unit": "×640px" },
+        { "label": "등록처", "value": "OGQ", "unit": "마켓" },
+        { "label": "다음 단계", "value": "컨셉", "unit": "선택" }
+      ],
+      "progress": null,
+      "notes": ["규격 740×640px", "컨셉만 정하면 제작 시작"],
+      "next": "스티커 컨셉 2안을 골라 주시면 시안 제작으로 넘어갈게요."
+    },
+    {
+      "key": "blog",
+      "label": "체험단·블로그",
+      "badge": "연결 준비 중",
+      "tone": "idle",
+      "pin": { "x": 76, "y": 83 },
+      "zone": { "x": 75, "y": 70, "w": 26, "h": 24 },
+      "headline": "쿠팡 밖 체험단과 블로그 파이프라인을 준비 중",
+      "sub": "타 체험단 활성화 & 블로그 연계",
+      "metrics": [
+        { "label": "체험단 채널", "value": "확장", "unit": "준비" },
+        { "label": "블로그 연계", "value": "파이프", "unit": "라인" },
+        { "label": "현재 상태", "value": "연결", "unit": "준비 중", "tone": "warn" },
+        { "label": "쿠팡 외", "value": "0", "unit": "곳" }
+      ],
+      "progress": null,
+      "notes": ["쿠팡 외 체험단 채널 확장", "블로그 포스팅 파이프라인"],
+      "next": "연결해 볼 체험단 채널 후보를 정리해서 하나씩 붙여 볼게요."
+    }
+  ]
+};
+
+const state = { view: "office", data: FALLBACK, source: "live" };
+const $ = (sel, root) => (root || document).querySelector(sel);
+const el = (tag, cls, html) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html != null) n.innerHTML = html;
+  return n;
+};
+const esc = (s) => String(s == null ? "" : s)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+function parts() { return state.data.parts || []; }
+function partOf(key) { return parts().find(p => p.key === key) || null; }
+
+/* ── tabs ── */
+function buildTabs() {
+  const wrap = $("#tabs");
+  wrap.innerHTML = "";
+  const items = [{ key: "office", label: "오피스" }]
+    .concat(parts().map(p => ({ key: p.key, label: p.label })));
+
+  items.forEach((item, i) => {
+    const b = el("button", "tab");
+    b.type = "button";
+    b.setAttribute("role", "tab");
+    b.dataset.view = item.key;
+    b.textContent = item.label;
+    b.setAttribute("aria-selected", String(state.view === item.key));
+    b.tabIndex = state.view === item.key ? 0 : -1;
+    b.addEventListener("click", () => select(item.key));
+    b.addEventListener("keydown", (ev) => {
+      if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") return;
+      ev.preventDefault();
+      const next = (i + (ev.key === "ArrowRight" ? 1 : -1) + items.length) % items.length;
+      const target = wrap.children[next];
+      target.focus();
+      target.click();
+    });
+    wrap.appendChild(b);
+  });
+}
+
+/* ── pins ── */
+function buildPins() {
+  const stage = $("#stage");
+  stage.querySelectorAll(".pin").forEach(n => n.remove());
+  parts().forEach(p => {
+    const b = el("button", "pin");
+    b.type = "button";
+    b.dataset.part = p.key;
+    b.style.setProperty("--x", (p.pin && p.pin.x != null ? p.pin.x : 50) + "%");
+    b.style.setProperty("--y", (p.pin && p.pin.y != null ? p.pin.y : 50) + "%");
+    b.setAttribute("aria-pressed", String(state.view === p.key));
+    b.setAttribute("aria-label", p.label + " 열기");
+    b.innerHTML = '<span class="pdot"></span>' + esc(p.label);
+    b.addEventListener("click", () => select(p.key));
+    stage.appendChild(b);
+  });
+}
+
+function syncPins() {
+  document.querySelectorAll(".pin").forEach(n => {
+    n.setAttribute("aria-pressed", String(n.dataset.part === state.view));
+  });
+}
+
+function syncGlow() {
+  const glow = $("#glow");
+  const p = partOf(state.view);
+  if (!p || !p.zone) { glow.style.opacity = "0"; return; }
+  const z = p.zone;
+  glow.style.left = (z.x) + "%";
+  glow.style.top = (z.y) + "%";
+  glow.style.width = (z.w) + "%";
+  glow.style.height = (z.h) + "%";
+  glow.style.opacity = "1";
+}
+
+/* ── panel ── */
+function metricHTML(m) {
+  const tone = m.tone === "em" ? " em" : m.tone === "warn" ? " warn" : "";
+  return '<div class="metric' + tone + '">' +
+    '<span class="m-label">' + esc(m.label) + '</span>' +
+    '<span class="m-value">' + esc(m.value) +
+    (m.unit ? '<span class="unit">' + esc(m.unit) + '</span>' : '') +
+    '</span></div>';
+}
+
+function partHTML(p) {
+  if (!p) return "";
+  const badgeCls = p.tone === "wait" ? " badge wait" : p.tone === "idle" ? " badge idle" : " badge";
+  const metrics = (p.metrics || []).map(metricHTML).join("");
+
+  let progress = "";
+  if (p.progress) {
+    const pct = Math.max(0, Math.min(100, (p.progress.value / p.progress.max) * 100));
+    progress =
+      '<div class="progress-wrap">' +
+        '<div class="progress-top"><span>' + esc(p.progress.label) + '</span>' +
+        '<span><b>' + esc(p.progress.value) + '</b> / ' + esc(p.progress.max) + '</span></div>' +
+        '<div class="bar"><span data-w="' + pct + '"></span></div>' +
+      '</div>';
+  }
+
+  let focus = "";
+  if (p.focus) {
+    focus =
+      '<div class="next" style="margin-top:13px">' +
+        '<span class="nicon">' +
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.4" fill="currentColor" stroke="none"/></svg>' +
+        '</span>' +
+        '<span><span class="nlabel">' + esc(p.focusLabel || "오늘의 포커스") + '</span>' +
+        '<span class="ntext">' + esc(p.focus) + '</span></span>' +
+      '</div>';
+  }
+
+  const notes = (p.notes && p.notes.length)
+    ? '<div class="notes">' + p.notes.map((n, i) =>
+        '<span class="note' + (i === 0 ? ' em' : '') + '">' + esc(n) + '</span>').join("") + '</div>'
+    : "";
+
+  const next = p.next
+    ? '<div class="next">' +
+        '<span class="nicon">' +
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' +
+        '</span>' +
+        '<span><span class="nlabel">다음 액션 메모</span>' +
+        '<span class="ntext">' + esc(p.next) + '</span></span>' +
+      '</div>'
+    : "";
+
+  return '<div class="body">' +
+      '<div class="p-head">' +
+        '<div style="min-width:0">' +
+          '<h2 class="p-title"><span class="tick"></span>' + esc(p.label) + '</h2>' +
+          '<p class="p-sub">' + esc(p.headline || "") + '</p>' +
+        '</div>' +
+        '<span class="' + badgeCls.trim() + '">' + esc(p.badge || "가동 중") + '</span>' +
+      '</div>' +
+      '<div class="metrics">' + metrics + '</div>' +
+      progress +
+      notes +
+      focus +
+      next +
+    '</div>';
+}
+
+function overviewHTML() {
+  const ov = state.data.overview || {};
+  const stats = (ov.stats || []).map(s =>
+    '<div class="ov-stat"><span class="v">' + esc(s.value) +
+    '<small>' + esc(s.unit || "") + '</small></span>' +
+    '<span class="l">' + esc(s.label) + '</span></div>').join("");
+
+  const rows = parts().map(p => {
+    const dot = p.tone === "wait" ? " wait" : p.tone === "idle" ? " idle" : "";
+    return '<button class="row" type="button" data-go="' + esc(p.key) + '">' +
+      '<span class="rdot' + dot + '"></span>' +
+      '<span class="rname">' + esc(p.label) + '</span>' +
+      '<span class="rstat">' + esc(p.badge || "") + '</span>' +
+      '<span class="chev">' +
+        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>' +
+      '</span></button>';
+  }).join("");
+
+  return '<div class="body">' +
+      '<div class="p-head">' +
+        '<div style="min-width:0">' +
+          '<h2 class="p-title"><span class="tick"></span>' + esc(ov.title || "오늘의 지휘") + '</h2>' +
+          '<p class="p-sub">' + esc(ov.summary || "") + '</p>' +
+        '</div>' +
+        '<span class="badge">' + parts().length + '개 파트</span>' +
+      '</div>' +
+      '<div class="ov-stats">' + stats + '</div>' +
+      '<div class="rows">' + rows + '</div>' +
+      '<div class="quote">' +
+        '<span class="qlabel"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>' +
+        esc(ov.quoteTitle || "단지의 한마디") + '</span>' +
+        '<p>' + esc(ov.quote || "") + '</p>' +
+      '</div>' +
+    '</div>';
+}
+
+function renderPanel() {
+  const panel = $("#panel");
+  panel.innerHTML = state.view === "office" ? overviewHTML() : partHTML(partOf(state.view));
+  panel.querySelectorAll("[data-go]").forEach(b => {
+    b.addEventListener("click", () => select(b.dataset.go, true));
+  });
+  // bar animation
+  requestAnimationFrame(() => {
+    panel.querySelectorAll(".bar > span").forEach(s => { s.style.width = s.dataset.w + "%"; });
+  });
+}
+
+function renderHeader() {
+  const o = state.data.office || {};
+  $("#tagline").textContent = o.tagline || "단지 본부 · 5개 파트 가동 중";
+  const live = $("#liveBadge");
+  live.style.display = o.live === false ? "none" : "inline-flex";
+  if (o.liveLabel) live.innerHTML = '<span class="dot"></span>' + esc(o.liveLabel);
+  const line = $("#updatedLine");
+  line.textContent = "마지막 업데이트 — " + (o.updatedLabel || o.updated || "—");
+}
+
+function select(key, scroll) {
+  if (key !== "office" && !partOf(key)) key = "office";
+  state.view = key;
+
+  document.querySelectorAll(".tab").forEach(t => {
+    const on = t.dataset.view === key;
+    t.setAttribute("aria-selected", String(on));
+    t.tabIndex = on ? 0 : -1;
+    if (on && t.parentElement.scrollWidth > t.parentElement.clientWidth) {
+      const parent = t.parentElement;
+      const left = t.offsetLeft - parent.offsetLeft - (parent.clientWidth - t.clientWidth) / 2;
+      parent.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+    }
+  });
+
+  syncPins();
+  syncGlow();
+  renderPanel();
+
+  if (history.replaceState) {
+    history.replaceState(null, "", key === "office" ? location.pathname + location.search : "#" + key);
+  }
+  if (scroll && window.innerWidth < 900) {
+    const panel = $("#panel");
+    const top = panel.getBoundingClientRect().top + window.scrollY - 122;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  }
+}
+
+function render() {
+  renderHeader();
+  buildTabs();
+  buildPins();
+  syncPins();
+  syncGlow();
+  renderPanel();
+}
+
+async function boot() {
+  const fromHash = decodeURIComponent((location.hash || "").replace("#", ""));
+  try {
+    const res = await fetch("data.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const json = await res.json();
+    if (!json || !Array.isArray(json.parts) || !json.parts.length) throw new Error("bad data");
+    state.data = json;
+    state.source = "live";
+  } catch (err) {
+    state.data = FALLBACK;
+    state.source = "fallback";
+    console.warn("[Danji Office] data.json 로드 실패 — 기본 데이터로 표시합니다.", err);
+  }
+  if (fromHash && (fromHash === "office" || partOf(fromHash))) state.view = fromHash;
+  render();
+  if (state.source === "fallback") {
+    const meta = document.createElement("span");
+    meta.className = "src fallback";
+    meta.textContent = "기본 데이터";
+    $("#updatedLine").appendChild(meta);
+  }
+}
+
+boot();
+</script>
+</body>
+</html>
